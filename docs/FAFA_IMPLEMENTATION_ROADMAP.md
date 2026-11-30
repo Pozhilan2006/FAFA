@@ -1,0 +1,121 @@
+# FAFA Implementation Roadmap
+
+## Phase A — Architecture Audit and Contracts
+Status: In progress (this document + FAFA_ARCHITECTURE.md + FAFA_DATA_CONTRACTS.md)
+
+- [x] Audit existing codebase (Module 1 ingestion/processing, Module 2 detection)
+- [x] Document existing functionality
+- [x] Identify missing components
+- [x] Establish shared identifiers
+- [x] Establish timestamp conventions
+- [x] Establish coordinate conventions
+- [x] Define detection/tracking/event contracts
+- [x] Define clip-generation contract
+- [x] Identify database changes
+- [ ] Produce detailed implementation plan per module
+
+## Phase B — Complete Object Detection
+Status: Implemented (Module 2)
+
+- [x] YOLO initialization (lazy, cached, CPU/CUDA)
+- [x] Actual inference (batched, incremental)
+- [x] Store detections (DB + annotated frames)
+- [x] Generate annotated frames
+- [x] Frontend detection controls
+- [x] Results and progress
+- [ ] Real YOLO inference verified on actual extracted frames (blocked: ultralytics/torch not installed in .venv)
+- [ ] 100-frame sample test with real model
+- [ ] Full-match performance report
+
+## Phase C — Multi-Object Tracking
+Status: Not started
+
+- [ ] Integrate ByteTrack or BoT-SORT
+- [ ] Maintain temporary track IDs
+- [ ] Generate trajectories
+- [ ] Handle occlusion
+- [ ] Evaluate ID switches
+- [ ] Store tracking output
+- [ ] Display tracks in frontend
+
+## Phase D — Identity and Ball Intelligence
+Status: Not started
+
+- [ ] Identity hypotheses
+- [ ] Re-identification
+- [ ] Jersey recognition
+- [ ] Team classification
+- [ ] Ball trajectory
+- [ ] Ball-player interaction candidates
+- [ ] Confidence and uncertainty
+
+## Phase E — Spatial Intelligence
+Status: Not started
+
+- [ ] Pitch detection
+- [ ] Calibration
+- [ ] Homography
+- [ ] Coordinate mapping
+- [ ] Position histories
+- [ ] Spatial validation
+
+## Phase F — Event Detection
+Status: Not started
+
+- [ ] Define event taxonomy
+- [ ] Implement pass candidates
+- [ ] Implement possession changes
+- [ ] Implement shot candidates
+- [ ] Store event evidence
+- [ ] Add event validation
+- [ ] Evaluate against labelled data
+
+## Phase G — Automatic Tagging
+Status: Not started
+
+- [ ] Create event tag taxonomy
+- [ ] Generate tags from structured events
+- [ ] Associate players and teams
+- [ ] Preserve confidence
+- [ ] Support validation and correction
+- [ ] Add tag filtering
+
+## Phase H — Automatic Clip Generation
+Status: Not started
+
+- [ ] Implement FFmpeg service
+- [ ] Generate clips from original video
+- [ ] Apply pre/post-event windows
+- [ ] Store clip metadata
+- [ ] Associate clips with events and tags
+- [ ] Handle overlapping events
+- [ ] Add frontend playback
+
+## Phase I — Searchable Video Library
+Status: Not started
+
+- [ ] Implement structured search
+- [ ] Add player filters
+- [ ] Add team filters
+- [ ] Add event filters
+- [ ] Add timestamp filters
+- [ ] Add validation filters
+- [ ] Add natural-language search (after structured retrieval)
+
+## Phase J — Football Analytics and Assumer Integration
+Status: Not started
+
+- [ ] Calculate validated statistics
+- [ ] Generate heatmaps
+- [ ] Generate passing networks
+- [ ] Support historical comparisons
+- [ ] Introduce persistent Assumer memory
+- [ ] Support historical retrieval
+- [ ] Add grounded natural-language explanations
+
+## Execution Rules
+- Do not skip phases.
+- Do not mark a phase complete without passing acceptance criteria.
+- Real model inference required for AI functionality; mocks only for unit tests.
+EOF
+filePath: F:\FAFA\football-analytics-platform\docs\FAFA_IMPLEMENTATION_ROADMAP.md
