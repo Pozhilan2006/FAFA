@@ -1,5 +1,6 @@
 ﻿import type { ExtractedFrame, FramePage, ProcessingStatus, VideoMetadata } from "@/types/video";
 import type { DetectionFrameResult, DetectionJob, DetectionModelInfo, DetectionResultsPage, DetectionStartRequest, DetectionSummary } from "@/types/detection";
+import type { TrackRecord, TrackingJob, TrackingResultsPage, TrackingStartRequest, Trajectory } from "@/types/tracking";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8010";
 const endpoint = (path: string) => `${baseUrl}/api${path}`;
@@ -36,4 +37,19 @@ export const api = {
     return { ...item, original_image_url: backendUrl(item.original_image_url), annotated_image_url: item.annotated_image_url ? backendUrl(item.annotated_image_url) : null };
   },
   detectionAnnotatedUrl: (videoId: string, frameId: string, jobId?: string) => endpoint(`/detection/${videoId}/annotated/${frameId}${jobId ? `?job_id=${encodeURIComponent(jobId)}` : ""}`),
+
+  getTrackingStatus: (videoId: string, jobId?: string) => request<TrackingJob>(`/tracking/${videoId}/status${jobId ? `?job_id=${encodeURIComponent(jobId)}` : ""}`),
+  startTracking: (videoId: string, payload: TrackingStartRequest) => request<TrackingJob>(`/tracking/${videoId}/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+  async getTrackingResults(videoId: string, offset = 0, jobId?: string) {
+    const q = new URLSearchParams({ offset: String(offset), limit: "50" });
+    if (jobId) q.set("job_id", jobId);
+    return request<TrackingResultsPage>(`/tracking/${videoId}/results?${q.toString()}`);
+  },
+  getTrackingTrajectories: (videoId: string, jobId?: string, className?: string) => {
+    const q = new URLSearchParams();
+    if (jobId) q.set("job_id", jobId);
+    if (className) q.set("class_name", className);
+    const qs = q.toString();
+    return request<Trajectory[]>(`/tracking/${videoId}/trajectories${qs ? `?${qs}` : ""}`);
+  },
 };

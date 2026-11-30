@@ -5,14 +5,15 @@ import { ProcessingStatus } from "@/components/ProcessingStatus";
 import { VideoMetadata } from "@/components/VideoMetadata";
 import { VideoPreview } from "@/components/VideoPreview";
 import { VideoUploader } from "@/components/VideoUploader";
+import { api } from "@/services/api";
 import { DetectionControls } from "@/components/detection/DetectionControls";
 import { DetectionImage } from "@/components/detection/DetectionImage";
 import { DetectionResults } from "@/components/detection/DetectionResults";
 import { DetectionStatus } from "@/components/detection/DetectionStatus";
 import { DetectionSummary } from "@/components/detection/DetectionSummary";
-import { api } from "@/services/api";
 import type { DetectionFrameResult, DetectionJob, DetectionModelInfo, DetectionResultsPage, DetectionStartRequest, DetectionSummary as DetectionSummaryType } from "@/types/detection";
 import type { FramePage, ProcessingStatus as Status, VideoMetadata as Video } from "@/types/video";
+import type { TrackingJob, TrackingResultsPage, TrackingStartRequest, Trajectory } from "@/types/tracking";
 
 export default function DashboardPage() {
   const [videos, setVideos] = useState<Video[]>([]);
@@ -27,6 +28,10 @@ export default function DashboardPage() {
   const [detSummary, setDetSummary] = useState<DetectionSummaryType | null>(null);
   const [detResults, setDetResults] = useState<DetectionResultsPage | null>(null);
   const [detFrame, setDetFrame] = useState<DetectionFrameResult | null>(null);
+
+  const [trackJob, setTrackJob] = useState<TrackingJob | null>(null);
+  const [trackResults, setTrackResults] = useState<TrackingResultsPage | null>(null);
+  const [trajectories, setTrajectories] = useState<Trajectory[] | null>(null);
 
   const refreshVideos = async () => {
     try { setVideos(await api.listVideos()); } catch {}
@@ -59,6 +64,22 @@ export default function DashboardPage() {
     }
   };
 
+  const loadTracking = async (id: string, jobId?: string) => {
+    try {
+      const job = await api.getTrackingStatus(id, jobId);
+      setTrackJob(job);
+      if (job.status === "completed") {
+        try { setTrackResults(await api.getTrackingResults(id, 0, job.job_id)); } catch {}
+        try { setTrajectories(await api.getTrackingTrajectories(id, job.job_id)); } catch {}
+      } else {
+        setTrackResults(null);
+        setTrajectories(null);
+      }
+    } catch {
+      setTrackJob(null); setTrackResults(null); setTrajectories(null);
+    }
+  };
+
   useEffect(() => { void refreshVideos(); void api.getDetectionModelInfo().then(setDetModel).catch(() => {}); }, []);
 
   useEffect(() => {
@@ -66,6 +87,7 @@ export default function DashboardPage() {
     void loadStatus(video.video_id);
     void loadFrames(video.video_id);
     void loadDetection(video.video_id);
+    void loadTracking(video.video_id);
   }, [video?.video_id]);
 
   useEffect(() => {
@@ -80,6 +102,12 @@ export default function DashboardPage() {
     return () => window.clearInterval(timer);
   }, [video?.video_id, detJob?.status, detJob?.job_id]);
 
+  useEffect(() => {
+    if (!video || !trackJob || !["queued", "processing"].includes(trackJob.status)) return;
+    const timer = window.setInterval(() => void loadTracking(video.video_id, trackJob.job_id), 2000);
+    return () => window.clearInterval(timer);
+  }, [video?.video_id, trackJob?.status, trackJob?.job_id]);
+
   const selectVideo = async (v: Video) => {
     setVideo(v); setError(null); setModal(null); setDetFrame(null);
   };
@@ -89,6 +117,7 @@ export default function DashboardPage() {
     const next = await api.getVideo(result.video_id);
     setVideo(next); setStatus(null); setFrames(null); setError(null);
     setDetJob(null); setDetSummary(null); setDetResults(null); setDetFrame(null);
+    setTrackJob(null); setTrackResults(null); setTrajectories(null);
     await refreshVideos();
   };
 
@@ -141,6 +170,56 @@ export default function DashboardPage() {
           <FrameGallery frames={frames} onPage={(page) => void loadFrames(video.video_id, page)} onSelect={setModal} />
         </section>
 
+        <section className="module-block">
+          <h2 className="module-title">Module 3 — Multi-object tracking</h2>
+          <div className="panel">
+            <p className="eyebrow">Tracking (ByteTrack)</p>
+            <p>Runs YOLO + ByteTrack on extracted frames to assign temporary track IDs and generate trajectories. Track IDs are temporary and not permanent player identities.</p>
+            <button className="primary" type="button" disabled={trackJob?.status === "queued" || trackJob?.status === "processing"} onClick={async () => {
+              if (!video) return;
+              try {
+                setError(null);
+                const job = await api.startTracking(video.video_id, { confidence_threshold: 0.35, max_frames: 100, process_all_frames: false });
+                setTrackJob(job); setTrackResults(null); setTrajectories(null);
+              } catch (e) { setError(e instanceof Error ? e.message : "Unable to start tracking."); }
+            }}>
+              {trackJob?.status === "queued" || trackJob?.status === "processing" ? "Tracking…" : "Start tracking (100-frame sample)"}
+            </button>
+          </div>
+          {trackJob && (
+            <div className="panel">
+              <p className="eyebrow">Tracking status</p>
+              <h2>{trackJob.status}</h2>
+              {trackJob.error_message && <p className="error">{trackJob.error_message}</p>}
+              <dl className="metadata">
+                <div><dt>Total frames</dt><dd>{trackJob.total_frames ?? "Unknown"}</dd></div>
+                <div><dt>Processed</dt><dd>{trackJob.processed_frames}</dd></div>
+                <div><dt>Failed</dt><dd>{trackJob.failed_frames}</dd></div>
+                <div><dt>Track observations</dt><dd>{trackJob.total_tracks}</dd></div>
+                <div><dt>Unique track IDs</dt><dd>{trackJob.unique_track_ids}</dd></div>
+                <div><dt>Device</dt><dd>{trackJob.processing_device ?? "Unknown"}</dd></div>
+              </dl>
+              <div className="progress" style={{ marginTop: 16 }}><span style={{ width: `${trackJob.progress_percentage}%` }} /><small>{trackJob.progress_percentage.toFixed(1)}%</small></div>
+            </div>
+          )}
+          {trackResults && (
+            <div className="panel">
+              <p className="eyebrow">Tracking results</p>
+              <h2>{trackResults.total} track observations</h2>
+              <p className="muted-note">Showing first {trackResults.items.length}. Trajectories: {trajectories?.length ?? 0} unique tracks.</p>
+              {trajectories && trajectories.length > 0 && (
+                <ul className="video-list">
+                  {trajectories.slice(0, 12).map((t) => (
+                    <li key={t.track_id} className="video-pick">
+                      <strong>Track #{t.track_id} · {t.class_name}</strong>
+                      <span>{t.observations} observations · frames {t.first_frame}–{t.last_frame} · {t.first_timestamp.toFixed(2)}s–{t.last_timestamp.toFixed(2)}s</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
         <section className="module-block">
           <h2 className="module-title">Module 2 — Object detection</h2>
           <DetectionControls model={detModel} disabled={detectionBusy} onStart={(p) => void startDetection(p)} />

@@ -31,6 +31,7 @@ class Video(Base):
     jobs: Mapped[list[ProcessingJob]] = relationship(back_populates="video", cascade="all, delete-orphan")
     frames: Mapped[list[ExtractedFrame]] = relationship(back_populates="video", cascade="all, delete-orphan")
     detection_jobs: Mapped[list[DetectionJob]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    tracking_jobs: Mapped[list[TrackingJob]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -86,6 +87,53 @@ class DetectionJob(Base):
     video: Mapped[Video] = relationship(back_populates="detection_jobs")
     detections: Mapped[list[ObjectDetection]] = relationship(back_populates="job", cascade="all, delete-orphan")
     annotated_frames: Mapped[list[AnnotatedFrame]] = relationship(back_populates="job", cascade="all, delete-orphan")
+
+
+class TrackingJob(Base):
+    __tablename__ = "tracking_jobs"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    model_name: Mapped[str] = mapped_column(String(255))
+    confidence_threshold: Mapped[float] = mapped_column(Float)
+    tracker_name: Mapped[str] = mapped_column(String(64), default="bytetrack")
+    status: Mapped[str] = mapped_column(String(24), default="queued", index=True)
+    total_frames: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    processed_frames: Mapped[int] = mapped_column(Integer, default=0)
+    failed_frames: Mapped[int] = mapped_column(Integer, default=0)
+    total_tracks: Mapped[int] = mapped_column(Integer, default=0)
+    unique_track_ids: Mapped[int] = mapped_column(Integer, default=0)
+    processing_device: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    video: Mapped[Video] = relationship(back_populates="tracking_jobs")
+    tracks: Mapped[list[PlayerTrack]] = relationship(back_populates="job", cascade="all, delete-orphan")
+
+
+class PlayerTrack(Base):
+    __tablename__ = "player_tracks"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    tracking_job_id: Mapped[str] = mapped_column(ForeignKey("tracking_jobs.id"), index=True)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    frame_id: Mapped[str] = mapped_column(ForeignKey("extracted_frames.id"), index=True)
+    frame_number: Mapped[int] = mapped_column(Integer, index=True)
+    timestamp_seconds: Mapped[float] = mapped_column(Float)
+    track_id: Mapped[int] = mapped_column(Integer, index=True)
+    class_id: Mapped[int] = mapped_column(Integer)
+    class_name: Mapped[str] = mapped_column(String(64))
+    confidence: Mapped[float] = mapped_column(Float)
+    x_min: Mapped[float] = mapped_column(Float)
+    y_min: Mapped[float] = mapped_column(Float)
+    x_max: Mapped[float] = mapped_column(Float)
+    y_max: Mapped[float] = mapped_column(Float)
+    image_width: Mapped[int] = mapped_column(Integer)
+    image_height: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    job: Mapped[TrackingJob] = relationship(back_populates="tracks")
+
+
+Index("ix_track_job_frame", PlayerTrack.tracking_job_id, PlayerTrack.frame_id)
+Index("ix_track_job_trackid", PlayerTrack.tracking_job_id, PlayerTrack.track_id)
 
 
 class ObjectDetection(Base):
