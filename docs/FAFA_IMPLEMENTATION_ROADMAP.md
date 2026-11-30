@@ -15,7 +15,7 @@ Status: In progress (this document + FAFA_ARCHITECTURE.md + FAFA_DATA_CONTRACTS.
 - [ ] Produce detailed implementation plan per module
 
 ## Phase B — Complete Object Detection
-Status: Implemented (Module 2)
+Status: Complete (real YOLO inference verified)
 
 - [x] YOLO initialization (lazy, cached, CPU/CUDA)
 - [x] Actual inference (batched, incremental)
@@ -23,9 +23,9 @@ Status: Implemented (Module 2)
 - [x] Generate annotated frames
 - [x] Frontend detection controls
 - [x] Results and progress
-- [ ] Real YOLO inference verified on actual extracted frames (blocked: ultralytics/torch not installed in .venv)
-- [ ] 100-frame sample test with real model
-- [ ] Full-match performance report
+- [x] Real YOLO inference verified on actual extracted frames (YOLOv8n, CPU, 100 frames, 0 failed, 1556 detections, 0.190s/frame, 5.25 FPS)
+- [x] 100-frame sample test with real model
+- [ ] Full-match performance report (not run; ~11k+ frames available, user must explicitly start)
 
 ## Phase C — Multi-Object Tracking
 Status: Not started
