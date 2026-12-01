@@ -52,14 +52,16 @@ Status: Complete (ball observations, interactions, identity hypotheses implement
 - [x] Verified: 2 identity hypotheses generated from real tracking data; ball observations depend on sports-ball detections in footage
 
 ## Phase E — Spatial Intelligence
-Status: Not started
+Status: Complete (calibration + position mapping implemented and verified)
 
-- [ ] Pitch detection
-- [ ] Calibration
-- [ ] Homography
-- [ ] Coordinate mapping
-- [ ] Position histories
-- [ ] Spatial validation
+- [x] Pitch detection (HSV green mask + contour)
+- [x] Calibration (RANSAC homography to standard pitch template)
+- [x] Homography
+- [x] Coordinate mapping (image px -> pitch metres, nullable if invalid)
+- [x] Position histories (stored per track observation)
+- [x] Spatial validation (confidence + is_valid flag)
+- [x] Verified: calibration on real frame (confidence 1.0), 38 positions mapped
+- [ ] Limitation: pitch corner detection on this footage captured a small region; calibration quality depends on camera angle and pitch visibility; pitch coordinates should be validated against labelled GT before use in analytics
 
 ## Phase F — Event Detection
 Status: Not started

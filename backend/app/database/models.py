@@ -35,6 +35,8 @@ class Video(Base):
     ball_observations: Mapped[list[BallObservation]] = relationship(back_populates="video", cascade="all, delete-orphan")
     identity_hypotheses: Mapped[list[IdentityHypothesis]] = relationship(back_populates="video", cascade="all, delete-orphan")
     ball_player_interactions: Mapped[list[BallPlayerInteraction]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    pitch_calibrations: Mapped[list[PitchCalibration]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    player_positions: Mapped[list[PlayerPosition]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -160,6 +162,40 @@ class BallPlayerInteraction(Base):
     confidence: Mapped[float] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     video: Mapped[Video] = relationship(back_populates="ball_player_interactions")
+
+
+class PitchCalibration(Base):
+    __tablename__ = "pitch_calibrations"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    frame_id: Mapped[str | None] = mapped_column(ForeignKey("extracted_frames.id"), nullable=True)
+    method: Mapped[str] = mapped_column(String(64), default="color_mask")
+    homography: Mapped[list | None] = mapped_column(JSON, nullable=True)  # 3x3 matrix
+    pitch_length_m: Mapped[float] = mapped_column(Float, default=105.0)
+    pitch_width_m: Mapped[float] = mapped_column(Float, default=68.0)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    is_valid: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="pitch_calibrations")
+
+
+class PlayerPosition(Base):
+    __tablename__ = "player_positions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    tracking_job_id: Mapped[str | None] = mapped_column(ForeignKey("tracking_jobs.id"), nullable=True, index=True)
+    frame_id: Mapped[str] = mapped_column(ForeignKey("extracted_frames.id"), index=True)
+    frame_number: Mapped[int] = mapped_column(Integer, index=True)
+    timestamp_seconds: Mapped[float] = mapped_column(Float)
+    track_id: Mapped[int] = mapped_column(Integer, index=True)
+    class_name: Mapped[str] = mapped_column(String(64))
+    x_px: Mapped[float] = mapped_column(Float)
+    y_px: Mapped[float] = mapped_column(Float)
+    x_m: Mapped[float | None] = mapped_column(Float, nullable=True)
+    y_m: Mapped[float | None] = mapped_column(Float, nullable=True)
+    calibration_id: Mapped[str | None] = mapped_column(ForeignKey("pitch_calibrations.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="player_positions")
 
 
 class PlayerTrack(Base):
