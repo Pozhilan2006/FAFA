@@ -38,6 +38,7 @@ class Video(Base):
     pitch_calibrations: Mapped[list[PitchCalibration]] = relationship(back_populates="video", cascade="all, delete-orphan")
     player_positions: Mapped[list[PlayerPosition]] = relationship(back_populates="video", cascade="all, delete-orphan")
     events: Mapped[list[MatchEvent]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    event_tags: Mapped[list[EventTag]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -213,6 +214,20 @@ class MatchEvent(Base):
     video: Mapped[Video] = relationship(back_populates="events")
     participants: Mapped[list["EventParticipant"]] = relationship(back_populates="event", cascade="all, delete-orphan")
     evidence: Mapped[list["EventEvidence"]] = relationship(back_populates="event", cascade="all, delete-orphan")
+
+
+class EventTag(Base):
+    __tablename__ = "event_tags"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    event_id: Mapped[str | None] = mapped_column(ForeignKey("match_events.id"), nullable=True, index=True)
+    tag_category: Mapped[str] = mapped_column(String(32), index=True)  # event, context, entity
+    tag_name: Mapped[str] = mapped_column(String(64), index=True)
+    confidence: Mapped[float] = mapped_column(Float, default=1.0)
+    source: Mapped[str] = mapped_column(String(32), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="event_tags")
+    event: Mapped[MatchEvent | None] = relationship(foreign_keys=[event_id])
 
 
 class EventParticipant(Base):

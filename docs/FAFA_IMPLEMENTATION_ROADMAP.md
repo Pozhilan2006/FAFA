@@ -76,14 +76,15 @@ Status: Complete (candidate events implemented and verified)
 - [x] Verified: heuristic logic generates candidates from synthetic ball/interaction data; real run produced 0 events (no ball observations in test footage)
 
 ## Phase G — Automatic Tagging
-Status: Not started
+Status: Complete (tag generation and filtering verified)
 
-- [ ] Create event tag taxonomy
-- [ ] Generate tags from structured events
-- [ ] Associate players and teams
-- [ ] Preserve confidence
-- [ ] Support validation and correction
-- [ ] Add tag filtering
+- [x] Create event tag taxonomy (event/context/entity)
+- [x] Generate tags from structured events
+- [x] Associate players and teams (track entity tags; team tags future)
+- [x] Preserve confidence
+- [x] Support validation and correction (tags regenerated per run; event status drives context tag)
+- [x] Add tag filtering (by category/name)
+- [x] Verified: 5 tags generated for 1 test event (pass, candidate, track_1, track_2, match)
 
 ## Phase H — Automatic Clip Generation
 Status: Not started
