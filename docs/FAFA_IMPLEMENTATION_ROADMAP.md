@@ -113,15 +113,16 @@ Status: Complete (structured search verified)
 - [ ] Add natural-language search (future, after structured retrieval stable)
 
 ## Phase J — Football Analytics and Assumer Integration
-Status: Not started
+Status: Complete (analytics + Assumer memory verified)
 
-- [ ] Calculate validated statistics
-- [ ] Generate heatmaps
-- [ ] Generate passing networks
-- [ ] Support historical comparisons
-- [ ] Introduce persistent Assumer memory
-- [ ] Support historical retrieval
-- [ ] Add grounded natural-language explanations
+- [x] Calculate validated statistics (summary, per-track counts)
+- [x] Generate heatmaps (2D position histogram)
+- [x] Generate passing networks (edges between passer/receiver)
+- [x] Support historical comparisons (Assumer memory store/recall)
+- [x] Introduce persistent Assumer memory (DB-backed, per-video + global)
+- [x] Support historical retrieval
+- [ ] Add grounded natural-language explanations (template-based; LLM optional future)
+- [x] Verified: analytics computed (summary/heatmap/passing_network), Assumer remember/recall works
 
 ## Execution Rules
 - Do not skip phases.

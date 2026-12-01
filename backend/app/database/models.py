@@ -40,6 +40,8 @@ class Video(Base):
     events: Mapped[list[MatchEvent]] = relationship(back_populates="video", cascade="all, delete-orphan")
     event_tags: Mapped[list[EventTag]] = relationship(back_populates="video", cascade="all, delete-orphan")
     clips: Mapped[list[ClipAsset]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    analytics_results: Mapped[list[AnalyticsResult]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    assumer_memories: Mapped[list[AssumerMemory]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -257,6 +259,28 @@ class ClipTag(Base):
     tag_name: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     clip: Mapped[ClipAsset] = relationship(back_populates="tags")
+
+
+class AnalyticsResult(Base):
+    __tablename__ = "analytics_results"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    result_type: Mapped[str] = mapped_column(String(64), index=True)  # summary, heatmap, passing_network
+    data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="analytics_results")
+
+
+class AssumerMemory(Base):
+    __tablename__ = "assumer_memory"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str | None] = mapped_column(ForeignKey("videos.id"), nullable=True, index=True)
+    memory_type: Mapped[str] = mapped_column(String(64), index=True)  # match_summary, player_history, etc.
+    key: Mapped[str] = mapped_column(String(128), index=True)
+    value: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    source: Mapped[str] = mapped_column(String(64), default="system")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video | None] = relationship(back_populates="assumer_memories")
 
 
 class EventParticipant(Base):
