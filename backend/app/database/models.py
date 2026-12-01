@@ -39,6 +39,7 @@ class Video(Base):
     player_positions: Mapped[list[PlayerPosition]] = relationship(back_populates="video", cascade="all, delete-orphan")
     events: Mapped[list[MatchEvent]] = relationship(back_populates="video", cascade="all, delete-orphan")
     event_tags: Mapped[list[EventTag]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    clips: Mapped[list[ClipAsset]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -227,7 +228,35 @@ class EventTag(Base):
     source: Mapped[str] = mapped_column(String(32), default="system")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     video: Mapped[Video] = relationship(back_populates="event_tags")
-    event: Mapped[MatchEvent | None] = relationship(foreign_keys=[event_id])
+
+
+class ClipAsset(Base):
+    __tablename__ = "clip_assets"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    event_id: Mapped[str | None] = mapped_column(ForeignKey("match_events.id"), nullable=True, index=True)
+    clip_path: Mapped[str] = mapped_column(Text)
+    start_time: Mapped[float] = mapped_column(Float)
+    end_time: Mapped[float] = mapped_column(Float)
+    pre_event_seconds: Mapped[float] = mapped_column(Float, default=5.0)
+    post_event_seconds: Mapped[float] = mapped_column(Float, default=5.0)
+    duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="pending", index=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="clips")
+    event: Mapped[MatchEvent | None] = relationship()
+    tags: Mapped[list["ClipTag"]] = relationship(back_populates="clip", cascade="all, delete-orphan")
+
+
+class ClipTag(Base):
+    __tablename__ = "clip_tags"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    clip_id: Mapped[str] = mapped_column(ForeignKey("clip_assets.id"), index=True)
+    tag_category: Mapped[str] = mapped_column(String(32))
+    tag_name: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    clip: Mapped[ClipAsset] = relationship(back_populates="tags")
 
 
 class EventParticipant(Base):

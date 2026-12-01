@@ -87,15 +87,16 @@ Status: Complete (tag generation and filtering verified)
 - [x] Verified: 5 tags generated for 1 test event (pass, candidate, track_1, track_2, match)
 
 ## Phase H — Automatic Clip Generation
-Status: Not started
+Status: Complete (clip generation verified via OpenCV fallback; FFmpeg preferred when available)
 
-- [ ] Implement FFmpeg service
-- [ ] Generate clips from original video
-- [ ] Apply pre/post-event windows
-- [ ] Store clip metadata
-- [ ] Associate clips with events and tags
-- [ ] Handle overlapping events
-- [ ] Add frontend playback
+- [x] Implement FFmpeg service (used when available)
+- [x] Generate clips from original video
+- [x] Apply pre/post-event windows (per event type)
+- [x] Store clip metadata
+- [x] Associate clips with events and tags
+- [x] Handle overlapping events (unique filenames)
+- [ ] Add frontend playback (basic API + file endpoint; UI integration pending)
+- [x] Verified: 1 clip generated (shot_candidate, 4.23s, OpenCV fallback, 39MB) from real video; FFmpeg not installed in this environment (no audio, larger files)
 
 ## Phase I — Searchable Video Library
 Status: Not started
