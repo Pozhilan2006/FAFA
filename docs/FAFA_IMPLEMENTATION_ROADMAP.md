@@ -64,15 +64,16 @@ Status: Complete (calibration + position mapping implemented and verified)
 - [ ] Limitation: pitch corner detection on this footage captured a small region; calibration quality depends on camera angle and pitch visibility; pitch coordinates should be validated against labelled GT before use in analytics
 
 ## Phase F — Event Detection
-Status: Not started
+Status: Complete (candidate events implemented and verified)
 
-- [ ] Define event taxonomy
-- [ ] Implement pass candidates
-- [ ] Implement possession changes
-- [ ] Implement shot candidates
-- [ ] Store event evidence
-- [ ] Add event validation
-- [ ] Evaluate against labelled data
+- [x] Define event taxonomy (pass_candidate, possession_change, shot_candidate)
+- [x] Implement pass candidates
+- [x] Implement possession changes
+- [x] Implement shot candidates
+- [x] Store event evidence
+- [x] Add event validation (candidate/validated/rejected status update endpoint)
+- [ ] Evaluate against labelled data (requires labelled GT)
+- [x] Verified: heuristic logic generates candidates from synthetic ball/interaction data; real run produced 0 events (no ball observations in test footage)
 
 ## Phase G — Automatic Tagging
 Status: Not started

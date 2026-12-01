@@ -37,6 +37,7 @@ class Video(Base):
     ball_player_interactions: Mapped[list[BallPlayerInteraction]] = relationship(back_populates="video", cascade="all, delete-orphan")
     pitch_calibrations: Mapped[list[PitchCalibration]] = relationship(back_populates="video", cascade="all, delete-orphan")
     player_positions: Mapped[list[PlayerPosition]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    events: Mapped[list[MatchEvent]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -196,6 +197,43 @@ class PlayerPosition(Base):
     calibration_id: Mapped[str | None] = mapped_column(ForeignKey("pitch_calibrations.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     video: Mapped[Video] = relationship(back_populates="player_positions")
+
+
+class MatchEvent(Base):
+    __tablename__ = "match_events"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    event_type: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(24), default="candidate", index=True)
+    start_time: Mapped[float] = mapped_column(Float)
+    end_time: Mapped[float] = mapped_column(Float)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    model_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="events")
+    participants: Mapped[list["EventParticipant"]] = relationship(back_populates="event", cascade="all, delete-orphan")
+    evidence: Mapped[list["EventEvidence"]] = relationship(back_populates="event", cascade="all, delete-orphan")
+
+
+class EventParticipant(Base):
+    __tablename__ = "event_participants"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    event_id: Mapped[str] = mapped_column(ForeignKey("match_events.id"), index=True)
+    track_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    global_player_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    role: Mapped[str] = mapped_column(String(64), default="primary")
+    event: Mapped[MatchEvent] = relationship(back_populates="participants")
+
+
+class EventEvidence(Base):
+    __tablename__ = "event_evidence"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    event_id: Mapped[str] = mapped_column(ForeignKey("match_events.id"), index=True)
+    evidence_type: Mapped[str] = mapped_column(String(64))  # detection_id, track_id, frame_id, ball_observation, etc.
+    reference_id: Mapped[str] = mapped_column(String(64))
+    frame_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    timestamp_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    event: Mapped[MatchEvent] = relationship(back_populates="evidence")
 
 
 class PlayerTrack(Base):
