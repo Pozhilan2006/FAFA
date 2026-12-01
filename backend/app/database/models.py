@@ -32,6 +32,9 @@ class Video(Base):
     frames: Mapped[list[ExtractedFrame]] = relationship(back_populates="video", cascade="all, delete-orphan")
     detection_jobs: Mapped[list[DetectionJob]] = relationship(back_populates="video", cascade="all, delete-orphan")
     tracking_jobs: Mapped[list[TrackingJob]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    ball_observations: Mapped[list[BallObservation]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    identity_hypotheses: Mapped[list[IdentityHypothesis]] = relationship(back_populates="video", cascade="all, delete-orphan")
+    ball_player_interactions: Mapped[list[BallPlayerInteraction]] = relationship(back_populates="video", cascade="all, delete-orphan")
 
 
 class ProcessingJob(Base):
@@ -108,6 +111,55 @@ class TrackingJob(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     video: Mapped[Video] = relationship(back_populates="tracking_jobs")
     tracks: Mapped[list[PlayerTrack]] = relationship(back_populates="job", cascade="all, delete-orphan")
+
+
+class BallObservation(Base):
+    __tablename__ = "ball_observations"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    tracking_job_id: Mapped[str | None] = mapped_column(ForeignKey("tracking_jobs.id"), nullable=True, index=True)
+    frame_id: Mapped[str] = mapped_column(ForeignKey("extracted_frames.id"), index=True)
+    frame_number: Mapped[int] = mapped_column(Integer, index=True)
+    timestamp_seconds: Mapped[float] = mapped_column(Float)
+    x_min: Mapped[float] = mapped_column(Float)
+    y_min: Mapped[float] = mapped_column(Float)
+    x_max: Mapped[float] = mapped_column(Float)
+    y_max: Mapped[float] = mapped_column(Float)
+    confidence: Mapped[float] = mapped_column(Float)
+    image_width: Mapped[int] = mapped_column(Integer)
+    image_height: Mapped[int] = mapped_column(Integer)
+    is_interpolated: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="ball_observations")
+
+
+class IdentityHypothesis(Base):
+    __tablename__ = "identity_hypotheses"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    track_id: Mapped[int] = mapped_column(Integer, index=True)
+    global_player_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    team_label: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    jersey_number: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    method: Mapped[str] = mapped_column(String(64), default="color_cluster")
+    evidence: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="identity_hypotheses")
+
+
+class BallPlayerInteraction(Base):
+    __tablename__ = "ball_player_interactions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    video_id: Mapped[str] = mapped_column(ForeignKey("videos.id"), index=True)
+    frame_number: Mapped[int] = mapped_column(Integer, index=True)
+    timestamp_seconds: Mapped[float] = mapped_column(Float)
+    track_id: Mapped[int] = mapped_column(Integer, index=True)
+    interaction_type: Mapped[str] = mapped_column(String(64))  # proximity, possession_candidate, etc.
+    distance_px: Mapped[float] = mapped_column(Float)
+    confidence: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    video: Mapped[Video] = relationship(back_populates="ball_player_interactions")
 
 
 class PlayerTrack(Base):
