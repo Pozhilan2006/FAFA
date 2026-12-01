@@ -99,15 +99,18 @@ Status: Complete (clip generation verified via OpenCV fallback; FFmpeg preferred
 - [x] Verified: 1 clip generated (shot_candidate, 4.23s, OpenCV fallback, 39MB) from real video; FFmpeg not installed in this environment (no audio, larger files)
 
 ## Phase I — Searchable Video Library
-Status: Not started
+Status: Complete (structured search verified)
 
-- [ ] Implement structured search
-- [ ] Add player filters
-- [ ] Add team filters
-- [ ] Add event filters
-- [ ] Add timestamp filters
-- [ ] Add validation filters
-- [ ] Add natural-language search (after structured retrieval)
+- [x] Implement structured search
+- [x] Add player filters (track_id)
+- [x] Add team filters (via tags/entity, future team association)
+- [x] Add event filters (event_type, status)
+- [x] Add timestamp filters (start_time, end_time)
+- [x] Add validation filters (status)
+- [x] Add confidence range filters
+- [x] Add tag filters (tag, tag_category)
+- [x] Return clip references
+- [ ] Add natural-language search (future, after structured retrieval stable)
 
 ## Phase J — Football Analytics and Assumer Integration
 Status: Not started
